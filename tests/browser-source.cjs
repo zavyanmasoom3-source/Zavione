@@ -14,14 +14,20 @@ const fs=require('node:fs');
   assert.equal(errors.length,0,JSON.stringify({app,errors}));
   for(const [width,height] of [[390,844],[1024,768]]){
    await page.setViewportSize({width,height});
-   for(const theme of ['light','dark','glass']){
-    await page.evaluate(theme=>window.ZaviThemeV29.set(theme),theme);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('zavi_theme_preference_v29')),theme);
-    assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('data-zavi-appearance')),theme);
+   for(const preference of ['light','dark','auto']){
+    await page.evaluate(value=>window.ZaviThemeV29.set(value),preference);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('zavi_theme_preference_v29')),preference);
+    assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('data-zavi-theme-preference')),preference);
+    const rendered=await page.evaluate(()=>document.documentElement.getAttribute('data-zavi-appearance'));
+    assert.ok(['light','dark'].includes(rendered),'only light and dark palettes may render');
+    if(preference!=='auto')assert.equal(rendered,preference);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no horizontal overflow');
     if(app==='one')assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.app')).display),'none','locked ledger must not be rendered behind the gate');
-    await page.screenshot({path:`qa-${app}-${theme}-${width}.png`,fullPage:true});
+    await page.screenshot({path:`qa-${app}-${preference}-${width}.png`,fullPage:true});
    }
+   await page.evaluate(()=>window.ZaviThemeV29.set('glass'));
+   assert.equal(await page.evaluate(()=>localStorage.getItem('zavi_theme_preference_v29')),'dark','legacy Glass preference must fall back to Dark');
+   assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('data-zavi-appearance')),'dark','Glass must never render as a third palette');
   }
   await page.setViewportSize({width:390,height:844});
   if(app==='one'){

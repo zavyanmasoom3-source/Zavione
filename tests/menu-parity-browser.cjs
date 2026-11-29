@@ -54,8 +54,8 @@ const fs=require('node:fs');
      },{app,items:boot.items,expectedLedger:boot.ledger});
      assert.ok(['light','dark'].includes(result.appearance),app+' '+preference+': unsupported rendered palette');
      if(preference!=='auto')assert.equal(result.appearance,preference,app+' '+preference+': appearance not applied');
-     assert.ok(result.scrollWidth<=result.viewportWidth+2,app+' '+width+' '+theme+': horizontal overflow');
-     assert.deepEqual(result.failed,[],app+' '+width+' '+theme+': broken original navigation');
+     assert.ok(result.scrollWidth<=result.viewportWidth+2,app+' '+width+' '+preference+': horizontal overflow');
+     assert.deepEqual(result.failed,[],app+' '+width+' '+preference+': broken original navigation');
      audit.push({app,width,height,preference,appearance:result.appearance,sections:result.sections,ledgerUnchanged:app==='one'});
     }
    }

@@ -44,7 +44,7 @@ const fs=require('node:fs');
     await page.setViewportSize({width,height});
     for(const preference of ['light','dark','auto']){
      await page.evaluate(value=>window.ZaviThemeV29.set(value),preference);
-     const output=await page.evaluate(({app,theme,nav,ledger})=>{
+     const output=await page.evaluate(({app,nav,ledger})=>{
       const root=document.documentElement,content=document.querySelector(app==='one'?'#content':'#view');
       const key=app==='one'?'--z68-surface':'--z59-panel';
       const color=getComputedStyle(root).getPropertyValue(key).trim();
@@ -69,7 +69,7 @@ const fs=require('node:fs');
        populated:(content?.textContent||'').trim().length,
        ledgerIntact:app!=='one'||JSON.stringify(db)===ledger
       }
-     },{app,theme,nav:initialized.nav,ledger:initialized.ledger});
+     },{app,nav:initialized.nav,ledger:initialized.ledger});
      assert.ok(['light','dark'].includes(output.theme),app+' '+preference+' rendered unsupported palette');
      if(preference!=='auto')assert.equal(output.theme,preference,app+' '+preference+' theme not preserved');
      assert.ok(output.color.length>0,app+' '+preference+' showcase colors missing');

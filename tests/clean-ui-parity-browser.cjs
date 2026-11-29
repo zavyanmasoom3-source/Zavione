@@ -42,8 +42,8 @@ const fs=require('node:fs');
    },app,{timeout:7500});
    for(const [width,height,label] of [[390,844,'mobile'],[768,1024,'tablet'],[1180,800,'desktop']]){
     await page.setViewportSize({width,height});
-    for(const theme of ['light','dark','glass']){
-     await page.evaluate(theme=>window.ZaviThemeV29.set(theme),theme);
+    for(const preference of ['light','dark','auto']){
+     await page.evaluate(value=>window.ZaviThemeV29.set(value),preference);
      const output=await page.evaluate(({app,theme,nav,ledger})=>{
       const root=document.documentElement,content=document.querySelector(app==='one'?'#content':'#view');
       const key=app==='one'?'--z68-surface':'--z59-panel';
@@ -70,34 +70,35 @@ const fs=require('node:fs');
        ledgerIntact:app!=='one'||JSON.stringify(db)===ledger
       }
      },{app,theme,nav:initialized.nav,ledger:initialized.ledger});
-     assert.equal(output.theme,theme,app+' '+theme+' theme not preserved');
-     assert.ok(output.color.length>0,app+' '+theme+' showcase colors missing');
-     assert.ok(output.panelCss.length>0,app+' '+theme+' content has no computed color');
-     assert.ok(output.heroBackground.includes('gradient'),app+' '+theme+' approved gradient hero not applied');
+     assert.ok(['light','dark'].includes(output.theme),app+' '+preference+' rendered unsupported palette');
+     if(preference!=='auto')assert.equal(output.theme,preference,app+' '+preference+' theme not preserved');
+     assert.ok(output.color.length>0,app+' '+preference+' showcase colors missing');
+     assert.ok(output.panelCss.length>0,app+' '+preference+' content has no computed color');
+     assert.ok(output.heroBackground.includes('gradient'),app+' '+preference+' approved gradient hero not applied');
      // Contrast safeguard: fail instead of packaging unreadable white/black controls.
      const rgb=value=>{ const m=String(value||'').match(/^rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})/i); return m?m.slice(1,4).map(Number):[]; };
-     if(theme==='light'&&app==='one'){
+     if(output.theme==='light'&&app==='one'){
       const bg=rgb(output.quickBg),ink=rgb(output.quickInk);
       assert.ok(bg.length===3&&Math.min(...bg)>=205, 'Light quick actions must use bright cards: '+output.quickBg);
       assert.ok(ink.length===3&&Math.max(...ink)<=155, 'Light quick action labels must be dark: '+output.quickInk);
      }
-     if(theme==='light'&&app==='admin'){
+     if(output.theme==='light'&&app==='admin'){
       const ink=rgb(output.adminCTAText);
       assert.ok(ink.length===3&&ink[0]<165&&ink[1]<165, 'Light ADMIN main action label must contrast with white: '+output.adminCTAText);
      }
-     assert.equal(output.navPreserved,true,app+' menu removed after theme switch');
+     assert.equal(output.navPreserved,true,app+' menu removed after preference switch');
      assert.equal(output.unreadable,0,app+' hidden menu controls');
      assert.equal(output.ledgerIntact,true,app+' presentation mutated ledger');
      assert.ok(output.populated>20,app+' screen unexpectedly empty');
-     assert.ok(output.bodyWidth<=output.viewport+2,app+' '+label+' '+theme+' page overflow');
+     assert.ok(output.bodyWidth<=output.viewport+2,app+' '+label+' '+preference+' page overflow');
      if(label==='mobile')await page.screenshot({path:'qa-clean-'+app+'-'+theme+'-mobile.png'});
-     observations.push({app,label,theme,nav:initialized.nav.length,passed:true});
+     observations.push({app,label,preference,appearance:output.theme,nav:initialized.nav.length,passed:true});
     }
    }
    assert.deepEqual(errors,[],app+' raised unexpected browser exceptions');
    await ctx.close();
   }
   fs.writeFileSync('ui-clean-audit.json',JSON.stringify(observations,null,2)+'\n');
-  console.log('PASS: 18 responsive light/dark/glass UI snapshots with all original navigation and ledger untouched');
+  console.log('PASS: 18 responsive light/dark/auto preference snapshots with two palettes, all original navigation and ledger untouched');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

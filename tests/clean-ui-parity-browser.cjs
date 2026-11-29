@@ -91,7 +91,7 @@ const fs=require('node:fs');
      assert.equal(output.ledgerIntact,true,app+' presentation mutated ledger');
      assert.ok(output.populated>20,app+' screen unexpectedly empty');
      assert.ok(output.bodyWidth<=output.viewport+2,app+' '+label+' '+preference+' page overflow');
-     if(label==='mobile')await page.screenshot({path:'qa-clean-'+app+'-'+theme+'-mobile.png'});
+     if(label==='mobile')await page.screenshot({path:'qa-clean-'+app+'-'+preference+'-mobile.png'});
      observations.push({app,label,preference,appearance:output.theme,nav:initialized.nav.length,passed:true});
     }
    }

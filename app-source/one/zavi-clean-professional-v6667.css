@@ -178,3 +178,19 @@ html[data-zavi-theme="light"]:not([data-zavi-appearance="glass"]) :is(#content,#
 html[data-zavi-theme="light"]:not([data-zavi-appearance="glass"]) :is(#content,#overlay,#zawiPrivateGate) :is(input,select,textarea){background:#fff!important;color:#172b46!important;border-color:#8fa7be!important}
 html[data-zavi-theme="light"]:not([data-zavi-appearance="glass"]) :is(#content,#overlay,#zawiPrivateGate) :is(input,textarea)::placeholder{color:#52647a!important;opacity:1!important}
 html[data-zavi-theme="light"]:not([data-zavi-appearance="glass"]) #content :is(.card,.panel,.stat,.metric,.settings-card,.summary-card,.report-card,.table-card,.form-card) :is(p,span,li,td,th,label):not(.badge):not(.chip):not(.pill){text-shadow:none!important}
+
+/* zavi-quick-tile-light-contrast-v1
+   Keep dashboard shortcut cards bright in Light mode even when later
+   dashboard-scoped theme layers set a generic raised surface. */
+html[data-zavi-theme="light"]:not([data-zavi-appearance="glass"]) body #content.zrf-dashboard .z63-quick-panel button.z63-quick-tile{
+  background:#f7fbff!important;
+  background-color:#f7fbff!important;
+  background-image:none!important;
+  color:#172b46!important;
+  border-color:#b8ccdf!important;
+}
+html[data-zavi-theme="light"]:not([data-zavi-appearance="glass"]) body #content.zrf-dashboard .z63-quick-panel button.z63-quick-tile :is(span:not(.z63-quick-glyph),strong,small){
+  color:#172b46!important;
+  -webkit-text-fill-color:#172b46!important;
+  text-shadow:none!important;
+}

@@ -44,6 +44,8 @@ const fs=require('node:fs');
     await page.setViewportSize({width,height});
     for(const preference of ['light','dark','auto']){
      await page.evaluate(value=>window.ZaviThemeV29.set(value),preference);
+     // Theme colors intentionally transition for 180ms; inspect the settled palette, not an intermediate frame.
+     await page.waitForTimeout(250);
      const output=await page.evaluate(({app,nav,ledger})=>{
       const root=document.documentElement,content=document.querySelector(app==='one'?'#content':'#view');
       const key=app==='one'?'--z68-surface':'--z59-panel';

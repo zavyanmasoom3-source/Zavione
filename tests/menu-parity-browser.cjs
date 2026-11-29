@@ -31,8 +31,8 @@ const fs=require('node:fs');
    assert.equal(new Set(boot.items).size,boot.items.length,app+': duplicate menu routes');
    for(const [width,height] of [[390,844],[1024,768],[768,1024]]){
     await page.setViewportSize({width,height});
-    for(const theme of ['light','dark','glass']){
-     await page.evaluate(x=>window.ZaviThemeV29.set(x),theme);
+    for(const preference of ['light','dark','auto']){
+     await page.evaluate(x=>window.ZaviThemeV29.set(x),preference);
      const result=await page.evaluate(async ({app,items,expectedLedger})=>{
       const failed=[],outcomes=[];
       for(const section of items){
@@ -52,10 +52,11 @@ const fs=require('node:fs');
       if(app==='one'&&localStorage.getItem('zavi_qa_menu_do_not_sync'))failed.push({reason:'menu persisted ledger unexpectedly'});
       return {failed,sections:outcomes.length,appearance:document.documentElement.getAttribute('data-zavi-appearance'),scrollWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth};
      },{app,items:boot.items,expectedLedger:boot.ledger});
-     assert.equal(result.appearance,theme,app+' '+theme+': appearance not applied');
+     assert.ok(['light','dark'].includes(result.appearance),app+' '+preference+': unsupported rendered palette');
+     if(preference!=='auto')assert.equal(result.appearance,preference,app+' '+preference+': appearance not applied');
      assert.ok(result.scrollWidth<=result.viewportWidth+2,app+' '+width+' '+theme+': horizontal overflow');
      assert.deepEqual(result.failed,[],app+' '+width+' '+theme+': broken original navigation');
-     audit.push({app,width,height,theme,sections:result.sections,ledgerUnchanged:app==='one'});
+     audit.push({app,width,height,preference,appearance:result.appearance,sections:result.sections,ledgerUnchanged:app==='one'});
     }
    }
    assert.deepEqual(errors,[],app+': unexpected page errors');
